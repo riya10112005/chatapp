@@ -11,16 +11,24 @@ export default function App() {
   const bottomRef = useRef(null);
 
   const join = () => {
-    if (!username.trim()) return;
-    ws.current = new WebSocket(`${WS_URL}/ws/${username}`);
-    ws.current.onmessage = (event) => {
-      setMessages((prev) => [...prev, event.data]);
-    };
-    ws.current.onclose = () => {
-      setJoined(false);
-    };
+  if (!username.trim()) return;
+  ws.current = new WebSocket(`${WS_URL}/ws/${username}`);
+
+  ws.current.onmessage = (event) => {
+    if (event.data.startsWith("ERROR:")) {
+      alert(event.data.replace("ERROR: ", ""));
+      ws.current.close();
+      return;
+    }
     setJoined(true);
+    setMessages((prev) => [...prev, event.data]);
   };
+
+  ws.current.onclose = () => {
+    setJoined(false);
+  };
+};
+
 
   const send = () => {
     if (!message.trim()) return;
