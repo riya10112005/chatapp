@@ -1,16 +1,40 @@
-# React + Vite
+# ChatApp — Real-Time WebSocket Chat
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+🔗 **Live demo:** https://chatapp-neon-delta.vercel.app
 
-Currently, two official plugins are available:
+A real-time chat application built with native WebSockets — no polling, no third-party chat SDK. Messages broadcast instantly to every connected client the moment they're sent.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- 💬 **Real-time messaging** — messages broadcast instantly to all connected users via WebSockets
+- 🔒 **Unique usernames** — the server rejects a username if it's already active in the chat
+- 👋 **Join/leave notifications** — the room is notified when someone connects or disconnects
+- ⚡ **No page refresh, no polling** — a persistent WebSocket connection keeps everyone in sync live
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- **Backend:** Python, FastAPI, native WebSockets (`fastapi.WebSocket`)
+- **Frontend:** React
+- **Deployment:** Vercel (frontend), backend hosted separately
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## How It Works
+
+1. A user connects to the backend via a WebSocket at `/ws/{username}`
+2. The server checks if that username is already active — if so, the connection is rejected with an error
+3. Once connected, the server broadcasts a "joined the chat" message to everyone in the room
+4. Any message a user sends is broadcast instantly to all currently connected clients
+5. When a user disconnects, the server broadcasts a "left the chat" message and removes them from the active connections list
+
+This is a single shared chat room — all connected users see the same conversation in real time.
+
+## Running Locally
+
+**Backend:**
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate   # Windows
+# source venv/bin/activate   # macOS/Linux
+
+pip install -r requirements.txt
+uvicorn main:app --reload
